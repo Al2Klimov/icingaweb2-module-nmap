@@ -15,7 +15,8 @@ class ImportSource extends ImportSourceHook
         $requireHost = $this->getSetting('require_hostname', 'y');
 
         $importPorts = $this->getSetting('import_ports', 'n');
-        $flags = $importPorts === 'y' ? '' : '-sn ';
+        $timing = $this->getSetting('timing', '3');
+        $flags = ($importPorts === 'y' ? '' : '-sn ') . "-T$timing ";
         $cmd = sprintf("/usr/bin/nmap %s-oG - %s", $flags, escapeshellarg($range));
         $hosts = [];
         $output = `$cmd`;
@@ -75,6 +76,20 @@ class ImportSource extends ImportSourceHook
             'multiOptions' => [
                 'n' => $form->translate('No'),
                 'y' => $form->translate('Yes'),
+            ],
+        ]);
+        $form->addElement('select', 'timing', [
+            'label'        => $form->translate('Timing'),
+            'description'  => $form->translate('Nmap -T timing template'),
+            'required'     => true,
+            'value'        => 3,
+            'multiOptions' => [
+                0 => $form->translate('Paranoid'),
+                1 => $form->translate('Sneaky'),
+                2 => $form->translate('Polite'),
+                3 => $form->translate('Normal'),
+                4 => $form->translate('Aggressive'),
+                5 => $form->translate('Insane'),
             ],
         ]);
         $form->addElement('select', 'require_hostname', [
